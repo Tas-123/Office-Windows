@@ -26,4 +26,4 @@ npm.cmd start
 
 The first setup needs network access for npm, Electron and the pinned PDF.js ZIP. Keep the PDF-only flag. The Windows build has no Office runtime. The start script builds the viewer bundles and notices before opening the window. After setup, launch from app with npm.cmd start. Use disposable documents while file-integrity work is pending.
 
-Phase 1 used app/.cache for temporary files and npm downloads. The test uses test-out for disposable profiles. Git author identity was unavailable. The reviewed Phase 0B baseline is staged separately from Windows edits. Do not run git add before reviewing the index for the pending baseline commit.
+Phase 1 used app/.cache for temporary files and npm downloads. The test uses test-out for disposable profiles. Phase 1B verified repository-local author settings. See [Git verification](reports/PHASE_1B_REPORT.md).

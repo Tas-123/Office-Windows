@@ -1,6 +1,6 @@
 # LocalStudio Windows | Project handover
 
-**Phase 1 native launch verified. Baseline commit pending identity. Phase 2 awaits approval.** Read [the phase report](reports/PHASE_1_REPORT.md) and [development setup](DEVELOPMENT_SETUP.md).
+**Phase 1B complete. Local history verified. Push and Phase 2 await approval.** See [Git verification](reports/PHASE_1B_REPORT.md), [Windows smoke results](reports/PHASE_1_REPORT.md) and [setup](DEVELOPMENT_SETUP.md).
 
 ## Product goal
 
@@ -12,7 +12,7 @@ Deliver a standalone Windows x64 EXE installer for Windows 11 and Windows 10 whe
 - Phase 0B preserved the original, verified two copies, initialized an empty main branch and established repository rules and documentation. See [Phase 0B](reports/PHASE_0B_REPORT.md) for the original administrative changes.
 - All 230 original files (6,390,161 bytes) matched each copy before administrative changes. See the [SHA-256 baseline](inventories/ORIGINAL_SHA256.csv) and [verification procedure](TESTING.md). The original ZIP commit is unverified.
 - Phase 1 installed 337 npm packages, Electron 45.3.1 and PDF.js 6.5.438. The regular Windows launch passed. Two sandboxed test sessions verified TXT, PNG, PDF, recent files, Office rejection and clean exit. Use npm.cmd start from app.
-- The 241-file Phase 0B baseline is staged. Git has no author identity and the Windows user reported a repository ownership mismatch. No commit or remote exists. Keep Phase 1 edits out of the baseline index.
+- Phase 1B verified the baseline (086d6b2fb14ba52fabbefa7b76519582c315f19c) and Windows implementation (2fea168e872e3349e59f2d05af75b3458ebeee20) as separate snapshots. The publication branch preserves that separation with portable documentation. See [Git verification](reports/PHASE_1B_REPORT.md).
 
 ## Decisions and limits
 

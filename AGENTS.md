@@ -8,3 +8,9 @@
 - Preserve licenses, attribution, fixture bytes and lockfiles. Keep credentials, user documents, generated dependencies and build output out of Git.
 - Preserve security and file integrity. Never weaken sandboxing or run an unrestricted office engine as a fallback. Keep document access brokered. Protect originals, verify backups and test failure paths before enabling writes.
 - Do not commit or push without explicit approval for each action. Respect phase-specific restrictions on staging, remotes, installations and changes.
+
+## Publication privacy
+
+- Use repository-relative paths and portable examples. Omit computer names, local usernames, sandbox identifiers and private environment details. Keep personal account names out of reports. Preserve legitimate attribution and approved Git metadata.
+- Never commit credentials, private configuration, temporary profiles or local-only reports. Keep one concise Markdown report per phase and separate private audit evidence from publishable summaries.
+- Before publication, review every outgoing commit, including historical documentation, tracked files and metadata. Confirm the intended source branch, destination, licenses and exclusions. Stop for review if private information is found.

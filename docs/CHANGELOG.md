@@ -1,5 +1,9 @@
 # Windows development changelog
 
+## Phase 1B — Local Git history
+
+Verified repository-local attribution and separated the baseline (086d6b2fb14ba52fabbefa7b76519582c315f19c) from the tested implementation (2fea168e872e3349e59f2d05af75b3458ebeee20). Publication copies use portable documentation. [Report](reports/PHASE_1B_REPORT.md).
+
 ## Phase 1 — Windows development bootstrap
 
 Added the portable launcher, PDF.js extraction, syntax checker and sandboxed Windows smoke suite. Windows starts with Office disabled and filters unavailable actions. Verified the standard launch and two automated sessions. Baseline commit pending Git identity. [Evidence](reports/PHASE_1_REPORT.md).
