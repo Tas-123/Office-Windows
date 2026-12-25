@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.png binary
+*.jpg binary
+*.ico binary
+*.pdf binary
+*.zip binary
+# Preserve fixture bytes, even for UTF-16, mixed endings and log files.
+test-files/** -text -eol -filter -ident -working-tree-encoding
+tools/hostile/** -text -eol -filter -ident -working-tree-encoding
+docs/inventories/** -text -eol

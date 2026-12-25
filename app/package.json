@@ -1,0 +1,251 @@
+{
+  "name": "localstudio",
+  "productName": "LocalStudio",
+  "version": "0.2.0",
+  "description": "Offline desktop viewer and editor for office documents, PDFs, text, Markdown and images",
+  "license": "MPL-2.0",
+  "author": {
+    "name": "Muhammad Uthman",
+    "email": "uthmans.saadii@gmail.com"
+  },
+  "main": "src/main/main.js",
+  "scripts": {
+    "fetch-engine": "node scripts/fetch-engine.mjs",
+    "start": "node scripts/run.mjs",
+    "test": "playwright test",
+    "lint": "node --check src/main/*.js src/sandbox/*.js src/preload/*.js src/renderer/*.js",
+    "dist": "node scripts/fetch-engine.mjs && node scripts/build-viewers.mjs && electron-builder --linux deb",
+    "test:all": "npm test && cd .. && uv run pytest -q",
+    "dist:appimage": "node scripts/fetch-engine.mjs && node scripts/build-viewers.mjs && electron-builder --linux AppImage",
+    "build:viewers": "node scripts/build-viewers.mjs",
+    "screenshots": "node scripts/build-viewers.mjs && node scripts/screenshots.mjs",
+    "prestart": "node scripts/build-viewers.mjs",
+    "pretest": "node scripts/build-viewers.mjs"
+  },
+  "dependencies": {
+    "fflate": "^0.8.2"
+  },
+  "devDependencies": {
+    "@cantoo/pdf-lib": "^2.11.1",
+    "@codemirror/commands": "^6.11.1",
+    "@codemirror/lang-html": "^6.4.12",
+    "@codemirror/lang-json": "^6.0.2",
+    "@codemirror/lang-markdown": "^6.5.2",
+    "@codemirror/lang-xml": "^6.1.0",
+    "@codemirror/lang-yaml": "^6.1.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/legacy-modes": "^6.5.5",
+    "@codemirror/search": "^6.7.2",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.43.15",
+    "@playwright/test": "^1.49.0",
+    "codemirror": "^6.0.2",
+    "dompurify": "^3.4.17",
+    "electron": "^45.3.1",
+    "electron-builder": "^26.0.0",
+    "esbuild": "^0.28.2",
+    "markdown-it": "^15.0.3",
+    "smol-toml": "^1.9.1",
+    "utif": "^3.1.0",
+    "yaml": "^2.9.1"
+  },
+  "homepage": "https://github.com/Uthmans-7/localstudio",
+  "build": {
+    "appId": "local.localstudio.app",
+    "productName": "LocalStudio",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "engine",
+        "to": "engine"
+      },
+      {
+        "from": "vendor/pdfjs",
+        "to": "vendor/pdfjs"
+      },
+      {
+        "from": "src/sandbox/init.js",
+        "to": "sandbox-init.js"
+      },
+      {
+        "from": "../THIRD-PARTY-NOTICES.md",
+        "to": "THIRD-PARTY-NOTICES.md"
+      }
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "linux": {
+      "category": "Office",
+      "target": [
+        "deb"
+      ],
+      "maintainer": "Muhammad Uthman <uthmans.saadii@gmail.com>",
+      "synopsis": "Offline office document and PDF editor",
+      "fileAssociations": [
+        {
+          "ext": "docx",
+          "name": "Word document"
+        },
+        {
+          "ext": "doc",
+          "name": "Word 97-2003 document"
+        },
+        {
+          "ext": "xlsx",
+          "name": "Excel workbook"
+        },
+        {
+          "ext": "xls",
+          "name": "Excel 97-2003 workbook"
+        },
+        {
+          "ext": "csv",
+          "name": "CSV"
+        },
+        {
+          "ext": "pptx",
+          "name": "PowerPoint presentation"
+        },
+        {
+          "ext": "ppt",
+          "name": "PowerPoint 97-2003 presentation"
+        },
+        {
+          "ext": "odt",
+          "name": "OpenDocument text"
+        },
+        {
+          "ext": "ods",
+          "name": "OpenDocument spreadsheet"
+        },
+        {
+          "ext": "odp",
+          "name": "OpenDocument presentation"
+        },
+        {
+          "ext": "pdf",
+          "name": "PDF document"
+        },
+        {
+          "ext": "md",
+          "name": "Markdown document",
+          "mimeType": "text/markdown"
+        },
+        {
+          "ext": "markdown",
+          "name": "Markdown document",
+          "mimeType": "text/markdown"
+        },
+        {
+          "ext": "txt",
+          "name": "Plain text",
+          "mimeType": "text/plain"
+        },
+        {
+          "ext": "log",
+          "name": "Log file",
+          "mimeType": "text/x-log"
+        },
+        {
+          "ext": "json",
+          "name": "JSON file",
+          "mimeType": "application/json"
+        },
+        {
+          "ext": "yaml",
+          "name": "YAML file",
+          "mimeType": "application/yaml"
+        },
+        {
+          "ext": "yml",
+          "name": "YAML file",
+          "mimeType": "application/yaml"
+        },
+        {
+          "ext": "xml",
+          "name": "XML file",
+          "mimeType": "application/xml"
+        },
+        {
+          "ext": "toml",
+          "name": "TOML file",
+          "mimeType": "application/toml"
+        },
+        {
+          "ext": "ini",
+          "name": "INI file",
+          "mimeType": "text/plain"
+        },
+        {
+          "ext": "png",
+          "name": "PNG image",
+          "mimeType": "image/png"
+        },
+        {
+          "ext": "jpg",
+          "name": "JPEG image",
+          "mimeType": "image/jpeg"
+        },
+        {
+          "ext": "jpeg",
+          "name": "JPEG image",
+          "mimeType": "image/jpeg"
+        },
+        {
+          "ext": "webp",
+          "name": "WebP image",
+          "mimeType": "image/webp"
+        },
+        {
+          "ext": "gif",
+          "name": "GIF image",
+          "mimeType": "image/gif"
+        },
+        {
+          "ext": "svg",
+          "name": "SVG image",
+          "mimeType": "image/svg+xml"
+        },
+        {
+          "ext": "tif",
+          "name": "TIFF image",
+          "mimeType": "image/tiff"
+        },
+        {
+          "ext": "tiff",
+          "name": "TIFF image",
+          "mimeType": "image/tiff"
+        },
+        {
+          "ext": "html",
+          "name": "HTML document",
+          "mimeType": "text/html"
+        },
+        {
+          "ext": "htm",
+          "name": "HTML document",
+          "mimeType": "text/html"
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "deb": {
+      "depends": [
+        "bubblewrap",
+        "libgtk-3-0",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "libatspi2.0-0",
+        "libsecret-1-0",
+        "fontconfig"
+      ],
+      "compression": "xz"
+    }
+  },
+  "desktopName": "localstudio.desktop"
+}
