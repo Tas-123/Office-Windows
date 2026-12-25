@@ -20,7 +20,7 @@
       <div id="actions">
         <button id="save-btn" class="action" disabled title="Save (Ctrl+S)">Save</button>
         <button id="saveas-btn" class="action" disabled title="Save As (Ctrl+Shift+S)">Save As</button>
-        <button id="export-btn" class="action" disabled title="Export as PDF (Ctrl+Shift+E)">Export PDF</button>
+        <button id="export-btn" hidden class="action" disabled title="Export as PDF (Ctrl+Shift+E)">Export PDF</button>
         <button id="import-btn" class="action" hidden title="Reopen this file and choose character set, separator and other import settings">Import options…</button>
       </div>
     </header>
@@ -35,10 +35,10 @@
           <div id="dropzone">
             <button id="open-big" class="primary">Open file…</button>
             <p>or drop files here</p>
-            <p class="formats">Word · Excel · PowerPoint · OpenDocument · CSV · PDF · text · Markdown · HTML · images</p>
+            <p class="formats" hidden>Word · Excel · PowerPoint · OpenDocument · CSV · PDF · text · Markdown · HTML · images</p>
             <p><button id="open-convert" class="link">Convert files to another format…</button></p>
           </div>
-          <div id="engine-status" class="status starting" role="status">Starting the office engine…</div>
+          <div id="engine-status" class="status starting" role="status">Checking availability…</div>
           <div class="recent-head">
             <h2>Recent files</h2>
             <button id="clear-recents" class="link" hidden>Clear</button>

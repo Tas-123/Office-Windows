@@ -365,4 +365,8 @@ class Engine {
   }
 }
 
-module.exports = { Engine, EngineError };
+// Only the Linux adapter can provide the required isolation today.
+const officeEnabled = process.platform === "linux";
+const officeUnavailable = "Office documents and Office conversions are unavailable in this build.";
+
+module.exports = { Engine, EngineError, officeEnabled, officeUnavailable };

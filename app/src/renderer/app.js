@@ -397,7 +397,7 @@ ls.on("file-saved", (payload) => {
 
 ls.on("file-saved-as", async (payload) => {
   const tab = tabById(payload.id);
-  const name = payload.path.slice(payload.path.lastIndexOf("/") + 1);
+  const name = payload.path.split(/[\\/]/).pop();
   if (tab) tab.lastSaveAs = payload;
   if (payload.mode === "export" || !tab) {
     toast(`Exported ${name}`);
@@ -524,7 +524,7 @@ async function saveFromViewer(tab, { as = false, forcedPath } = {}) {
       const position = state.tabs.indexOf(tab);
       removeTab(tab);
       await openPath(result.path, position);
-      toast(`Saved as ${result.path.slice(result.path.lastIndexOf("/") + 1)}`);
+      toast(`Saved as ${result.path.split(/[\\/]/).pop()}`);
       return { ...result, problems: content.problems };
     }
   }
@@ -581,6 +581,10 @@ function renderEngine() {
   const node = $("engine-status");
   const { state: s, message, version } = state.engine;
   node.className = `status ${s}`;
+  if (s === "disabled") {
+    node.textContent = message;
+    return;
+  }
   node.textContent =
     s === "ready"
       ? `Office engine ready (LibreOffice technology, Collabora Online ${version}). Running offline in a sandbox.`
@@ -678,6 +682,15 @@ window.addEventListener("drop", async (event) => {
   state.engine = initial.engine;
   state.engineOrigin = initial.engineOrigin;
   state.testMode = initial.testMode;
+  const formats = document.querySelector("#home .formats");
+  const officeDisabled = initial.engine.state === "disabled";
+  $("export-btn").hidden = officeDisabled;
+  if (officeDisabled) {
+    document.querySelector("#home .tagline").textContent = "Edit text, annotate PDFs and view images offline.";
+    formats.textContent = "PDF · text and code · Markdown · HTML · images";
+    $("cv-empty").textContent = "Convert images to PNG, JPEG, WebP or PDF. Merge, split or reorder PDF pages. Convert Markdown to HTML.";
+  }
+  formats.hidden = false;
   renderEngine();
   await refreshRecents();
   renderChrome();

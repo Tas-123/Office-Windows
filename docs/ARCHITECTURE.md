@@ -1,5 +1,13 @@
 # Architecture
 
+## Windows development shell (Phase 1)
+
+The platform gate in app/src/main/engine.js enables the existing adapter only on Linux. A disabled engine has no process, proxy, origin, restart timer or WOPI endpoint. main.js still starts the inspector, restricted preload, session filters and local UI. LocalServer only sets up a private WOPI listener if given a socket. On Windows, browser requests remain limited to the UI origin and permitted internal schemes.
+
+The main process rejects Office opens after inspection. Converter receives no engine provider, removes engine-dependent targets (including slides and Markdown to Word/PDF), and rejects direct engine conversion. The renderer uses the disabled state to present built-ins. Future interactive Office support requires an independently verified isolated adapter.
+
+## Linux reference design
+
 ```
 ┌──────────────────────────── Electron ─────────────────────────────┐
 │ main process (Node)                                               │

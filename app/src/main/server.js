@@ -89,7 +89,7 @@ function atomicWrite(target, data) {
 class LocalServer {
   /**
    * @param {object} opts
-   * @param {string} opts.wopiSocket   Unix socket path for the WOPI host
+   * @param {string} [opts.wopiSocket]   Unix socket path for the WOPI host
    * @param {string} opts.appRoot      directory served at /app/
    * @param {string} opts.pdfjsRoot    directory served at /pdfjs/
    * @param {string} opts.backupsDir   where pre-save copies are kept
@@ -110,8 +110,6 @@ class LocalServer {
 
   async start(preferredPort = 0) {
     this.uiServer = http.createServer((req, res) => this.guard(req, res, () => this.handleUi(req, res)));
-    this.wopiServer = http.createServer((req, res) => this.guard(req, res, () => this.handleWopi(req, res)));
-    fs.rmSync(this.wopiSocket, { force: true });
     const listen = (port) =>
       new Promise((resolve, reject) => {
         this.uiServer.once("error", reject);
@@ -127,6 +125,9 @@ class LocalServer {
       await listen(0);
     }
     this.port = this.uiServer.address().port;
+    if (!this.wopiSocket) return;
+    this.wopiServer = http.createServer((req, res) => this.guard(req, res, () => this.handleWopi(req, res)));
+    fs.rmSync(this.wopiSocket, { force: true });
     await new Promise((resolve, reject) => {
       this.wopiServer.once("error", reject);
       this.wopiServer.listen(this.wopiSocket, resolve);
@@ -137,7 +138,7 @@ class LocalServer {
   stop() {
     this.uiServer?.close();
     this.wopiServer?.close();
-    fs.rmSync(this.wopiSocket, { force: true });
+    if (this.wopiSocket) fs.rmSync(this.wopiSocket, { force: true });
   }
 
   guard(req, res, handler) {

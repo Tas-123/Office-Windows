@@ -1,6 +1,6 @@
 # LocalStudio Windows | Project handover
 
-**Phase 0B complete. Phase 1 awaits approval.** Start here, then read [the phase report](reports/PHASE_0B_REPORT.md) and [development setup](DEVELOPMENT_SETUP.md).
+**Phase 1 native launch verified. Baseline commit pending identity. Phase 2 awaits approval.** Read [the phase report](reports/PHASE_1_REPORT.md) and [development setup](DEVELOPMENT_SETUP.md).
 
 ## Product goal
 
@@ -9,15 +9,17 @@ Deliver a standalone Windows x64 EXE installer for Windows 11 and Windows 10 whe
 ## Where work stopped
 
 - Phase 0A audited the Linux 0.2.0 source. Historical upstream tests do not establish Windows compatibility.
-- Phase 0B preserved the original, verified two copies, initialized an empty main branch and established repository rules and documentation. No staging, commits or remotes. All files remain untracked.
-- All 230 original files (6,390,161 bytes) matched each copy before administrative changes. See the [SHA-256 baseline](inventories/ORIGINAL_SHA256.csv) and [verification procedure](TESTING.md). No application code changed. Dependencies, PDF.js and the office runtime remain absent.
+- Phase 0B preserved the original, verified two copies, initialized an empty main branch and established repository rules and documentation. See [Phase 0B](reports/PHASE_0B_REPORT.md) for the original administrative changes.
+- All 230 original files (6,390,161 bytes) matched each copy before administrative changes. See the [SHA-256 baseline](inventories/ORIGINAL_SHA256.csv) and [verification procedure](TESTING.md). The original ZIP commit is unverified.
+- Phase 1 installed 337 npm packages, Electron 45.3.1 and PDF.js 6.5.438. The regular Windows launch passed. Two sandboxed test sessions verified TXT, PNG, PDF, recent files, Office rejection and clean exit. Use npm.cmd start from app.
+- The 241-file Phase 0B baseline is staged. Git has no author identity and the Windows user reported a repository ownership mismatch. No commit or remote exists. Keep Phase 1 edits out of the baseline index.
 
 ## Decisions and limits
 
 Keep the [existing architecture](ARCHITECTURE.md) as the Linux reference. Retain Electron and built-in viewers. Separate shell startup from the engine and require [Windows isolation](SECURITY.md) before Office processing. A viewer milestone is interim. Native interactive engine selection remains open.
 
-The launcher and WOPI listener impede Windows startup. Original-file writes need backup failure handling, complete writes and revision-aware verification. Crash restart does not establish recovery. See [migration priorities](WINDOWS_MIGRATION.md), [shortcut conflicts](KEYBOARD_SHORTCUTS.md) and [known format losses](known-limitations.md).
+The portable launcher starts the loopback UI without WOPI or Office on Windows. Original-file writes need backup failure handling, complete writes and revision-aware verification. Crash restart does not establish recovery. See [migration priorities](WINDOWS_MIGRATION.md), [shortcut conflicts](KEYBOARD_SHORTCUTS.md) and [known format losses](known-limitations.md).
 
 ## Next decision
 
-Approve Phase 1 separately for locked dependency installation, portable launcher and PDF setup, engine-independent startup and sandboxed smoke tests. Record outcomes here and in the [changelog](CHANGELOG.md).
+After review, approve Phase 2 separately for built-in viewer regression tests, native dialogs, drag and drop, Windows paths and independent file checks. Keep the Office decision gate and final standalone editing goal. Use disposable files until save protections are validated.

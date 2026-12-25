@@ -11,6 +11,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const { officeUnavailable } = require("./engine.js");
 const { atomicWrite } = require("./server.js");
 
 const WRITER = ["docx", "docm", "dotx", "dotm", "doc", "dot", "odt", "ott", "rtf", "txt", "html", "htm"];
@@ -94,7 +95,7 @@ class Converter {
   /**
    * @param {object} deps
    * @param {import("./server.js").LocalServer} deps.server
-   * @param {() => Promise<import("./engine.js").Engine>} deps.engine  resolves when the engine is ready
+   * @param {(() => Promise<import("./engine.js").Engine>) | null} deps.engine  null disables Office routes
    * @param {import("./inspector.js").Inspector} deps.inspector
    */
   constructor(deps) {
@@ -127,7 +128,10 @@ class Converter {
     const name = path.basename(filePath);
     const info = await this.inspector.file(filePath);
     if (!info.ok) return { ok: false, path: filePath, name, error: info.error };
-    const { group, targets } = targetsFor(info.ext);
+    const { group, targets: all } = targetsFor(info.ext);
+    const targets = this.engine ? all : all.filter((t) =>
+      t.route !== "engine" && t.route !== "slides" && (t.route !== "markdown" || t.id === "html"));
+    if (!targets.length && all.length) return { ok: false, path: filePath, name, error: officeUnavailable };
     if (!targets.length) return { ok: false, path: filePath, name, error: `.${info.ext} files cannot be converted.` };
     let facts;
     try {
@@ -167,6 +171,7 @@ class Converter {
    * bytes are returned (used for slides -> PDF -> PNG).
    */
   async engineConvert({ id, bytes, ext, target, outDir, name }) {
+    if (!this.engine) return { ok: false, error: officeUnavailable };
     if (!OUTPUT_EXTENSIONS.has(target)) return { ok: false, error: "Unsupported target format." };
     let source;
     let sourceName;

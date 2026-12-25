@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Development launcher. Starts Electron with the Chromium sandbox when the
-// system allows it, and explains what to do when it does not.
+// system allows it. Fail closed if the Linux preflight detects restrictions.
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -34,23 +34,12 @@ export function sandboxUsable() {
 }
 
 export function electronArgs(extra = []) {
-  const args = [appDir, ...extra];
-  if (!sandboxUsable()) {
-    const helper = path.join(path.dirname(electron), "chrome-sandbox");
-    console.warn(
-      "\n[LocalStudio] WARNING: the Chromium sandbox cannot start on this system for a\n" +
-        "development build, so the UI is running with --no-sandbox. Documents are still\n" +
-        "parsed inside the separately sandboxed office engine. To enable the Chromium\n" +
-        "sandbox in development, run once:\n\n" +
-        `  sudo chown root:root "${helper}" && sudo chmod 4755 "${helper}"\n\n` +
-        "Installed packages (.deb) configure this automatically.\n"
-    );
-    args.unshift("--no-sandbox");
-  }
-  return args;
+  if (!sandboxUsable()) throw new Error("Chromium sandbox unavailable. Check Linux sandbox configuration.");
+  return [appDir, ...extra];
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && path.relative(fileURLToPath(import.meta.url), path.resolve(process.argv[1])) === "") {
   const child = spawn(electron, electronArgs(process.argv.slice(2)), { stdio: "inherit" });
-  child.on("exit", (code) => process.exit(code ?? 0));
+  child.on("error", (error) => { console.error(error); process.exitCode = 1; });
+  child.on("exit", (code) => { process.exitCode = code ?? 1; });
 }

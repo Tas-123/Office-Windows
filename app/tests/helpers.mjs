@@ -23,11 +23,14 @@ export const test = base.extend({
   ctx: [
     async ({}, use) => {
       // Short path: the engine's Unix sockets live below it.
-      const base = fs.mkdtempSync(path.join(os.homedir(), ".cache", "ls-e2e-"));
+      const temp = process.platform === "win32" ? outRoot : path.join(os.homedir(), ".cache");
+      fs.mkdirSync(temp, { recursive: true });
+      const base = fs.mkdtempSync(path.join(temp, "ls-e2e-"));
       const work = path.join(base, "work");
       fs.mkdirSync(work, { recursive: true });
-      const headless = process.env.LOCALSTUDIO_SHOW === "1" ? [] : ["--ozone-platform=headless"];
+      const headless = process.platform === "linux" && process.env.LOCALSTUDIO_SHOW !== "1" ? ["--ozone-platform=headless"] : [];
       const app = await _electron.launch({
+        chromiumSandbox: true,
         args: electronArgs(headless),
         env: {
           ...process.env,

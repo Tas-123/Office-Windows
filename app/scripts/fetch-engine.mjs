@@ -5,6 +5,7 @@
 // root: the engine's .deb packages are unpacked with `dpkg-deb -x` into
 // app/engine/, and pdf.js into app/vendor/pdfjs/. After this step the app
 // never touches the network again.
+import { unzipSync } from "fflate";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -76,22 +77,37 @@ async function fetchEngine() {
 }
 
 async function fetchPdfjs() {
-  const marker = path.join(pdfjsDir, "VERSION");
-  if (fs.existsSync(marker) && fs.readFileSync(marker, "utf8").trim() === lock.pdfjs.version) {
-    console.log(`pdf.js ${lock.pdfjs.version} already present`);
-    return;
-  }
-  if (!have("unzip")) throw new Error("unzip is required to unpack pdf.js");
   fs.mkdirSync(cacheDir, { recursive: true });
   const zip = path.join(cacheDir, `pdfjs-${lock.pdfjs.version}.zip`);
   await download(lock.pdfjs.url, zip, lock.pdfjs.sha256);
-  fs.rmSync(pdfjsDir, { recursive: true, force: true });
-  fs.mkdirSync(pdfjsDir, { recursive: true });
-  execFileSync("unzip", ["-q", "-o", zip, "-x", "*.map", "-d", pdfjsDir]);
-  // The demo document is not needed and must not be loaded by default.
-  fs.rmSync(path.join(pdfjsDir, "web", "compressed.tracemonkey-pldi-09.pdf"), { force: true });
-  fs.writeFileSync(marker, `${lock.pdfjs.version}\n`);
-  console.log(`pdf.js unpacked into ${path.relative(appDir, pdfjsDir)}/`);
+  const entries = unzipSync(fs.readFileSync(zip), {
+    filter: ({ name }) => !name.endsWith(".map") && name !== "web/compressed.tracemonkey-pldi-09.pdf",
+  });
+  for (const name of ["LICENSE", "web/viewer.html", "web/viewer.mjs", "web/viewer.css", "build/pdf.mjs", "build/pdf.worker.mjs"]) {
+    if (!entries[name]?.length) throw new Error("Incomplete PDF.js archive: " + name);
+  }
+  const parent = path.dirname(pdfjsDir);
+  fs.mkdirSync(parent, { recursive: true });
+  const staging = fs.mkdtempSync(path.join(parent, ".pdfjs-"));
+  try {
+    for (const [name, bytes] of Object.entries(entries)) {
+      const parts = name.replace(/\/$/, "").split("/");
+      if (parts.some((p) => !p || /[\\:\0]|[. ]$/.test(p) || /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(p))) {
+        throw new Error("Unsafe PDF.js archive path: " + name);
+      }
+      if (name.endsWith("/")) continue;
+      const file = path.resolve(staging, ...parts);
+      if (!file.startsWith(staging + path.sep)) throw new Error("Invalid PDF.js destination");
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, bytes, { flag: "wx" });
+    }
+    fs.writeFileSync(path.join(staging, "VERSION"), lock.pdfjs.version + "\n", { flag: "wx" });
+    fs.rmSync(pdfjsDir, { recursive: true, force: true });
+    fs.renameSync(staging, pdfjsDir);
+  } finally {
+    fs.rmSync(staging, { recursive: true, force: true });
+  }
+  console.log("Verified PDF.js " + lock.pdfjs.version);
 }
 
 try {

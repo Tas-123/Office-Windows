@@ -6,7 +6,7 @@ const { app, BrowserWindow, Menu, dialog, ipcMain, session, shell, webFrameMain 
 const fs = require("node:fs");
 const path = require("node:path");
 const { Converter } = require("./convert.js");
-const { Engine } = require("./engine.js");
+const { Engine, officeEnabled, officeUnavailable } = require("./engine.js");
 const { Inspector } = require("./inspector.js");
 const { FAMILIES, SUPPORTED } = require("./inspect.js");
 const { LocalServer } = require("./server.js");
@@ -30,7 +30,7 @@ let server = null;
 let engine = null;
 let inspector = null;
 let converter = null;
-let engineState = { state: "starting", message: "" };
+let engineState = officeEnabled ? { state: "starting", message: "" } : { state: "disabled", message: officeUnavailable };
 let engineReady = null;
 let quitting = false;
 
@@ -119,6 +119,7 @@ async function openPath(filePath, options = {}) {
   if (!info.ok) return { ok: false, path: filePath, name: path.basename(filePath), error: info.error };
 
   if (info.kind === "office") {
+    if (!engine) return { ok: false, path: filePath, name: path.basename(filePath), error: officeUnavailable };
     try {
       await engineReady;
     } catch (err) {
@@ -220,7 +221,7 @@ function registerIpc() {
 
   handle("get-state", () => ({
     engine: engineState,
-    engineOrigin: engine.origin,
+    engineOrigin: engine?.origin ?? null,
     recents: recentsForUi(),
     appVersion: app.getVersion(),
     initialPaths: documentPathsFromArgv(process.argv),
@@ -231,10 +232,12 @@ function registerIpc() {
       title: "Open",
       properties: ["openFile", "multiSelections"],
       filters: [
-        { name: "Documents", extensions: SUPPORTED },
-        { name: "Word processing", extensions: [...FAMILIES.word, "doc", "dot", "odt", "ott", "rtf"] },
-        { name: "Spreadsheets", extensions: [...FAMILIES.sheet, "xlsb", "xls", "xlt", "ods", "ots", "csv", "tsv"] },
-        { name: "Presentations", extensions: [...FAMILIES.slides, "ppt", "pps", "odp", "otp"] },
+        { name: "Documents", extensions: officeEnabled ? SUPPORTED : [...FAMILIES.code, ...FAMILIES.image, "pdf"] },
+        ...(officeEnabled ? [
+          { name: "Word processing", extensions: [...FAMILIES.word, "doc", "dot", "odt", "ott", "rtf"] },
+          { name: "Spreadsheets", extensions: [...FAMILIES.sheet, "xlsb", "xls", "xlt", "ods", "ots", "csv", "tsv"] },
+          { name: "Presentations", extensions: [...FAMILIES.slides, "ppt", "pps", "odp", "otp"] },
+        ] : []),
         { name: "PDF", extensions: ["pdf"] },
         { name: "Text, code and Markdown", extensions: FAMILIES.code },
         { name: "Images", extensions: FAMILIES.image },
@@ -312,7 +315,7 @@ function registerIpc() {
 // ------------------------------------------------------------ window ----
 
 function hardenSession() {
-  const allowed = () => new Set([server.origin, engine.origin].filter(Boolean));
+  const allowed = () => new Set([server.origin, engine?.origin].filter(Boolean));
   const isLocal = (url) => {
     try {
       const u = new URL(url);
@@ -363,7 +366,7 @@ function buildMenu() {
         { type: "separator" },
         { label: "Save", accelerator: "CmdOrCtrl+S", click: cmd("save") },
         { label: "Save As…", accelerator: "CmdOrCtrl+Shift+S", click: cmd("save-as") },
-        { label: "Export as PDF…", accelerator: "CmdOrCtrl+Shift+E", click: cmd("export-pdf") },
+        { label: "Export as PDF…", visible: officeEnabled, enabled: officeEnabled, accelerator: "CmdOrCtrl+Shift+E", click: cmd("export-pdf") },
         { type: "separator" },
         { label: "Close Tab", accelerator: "CmdOrCtrl+W", click: cmd("close-tab") },
         { label: "Quit", accelerator: "CmdOrCtrl+Q", click: () => win?.close() },
@@ -498,24 +501,27 @@ if (!app.requestSingleInstanceLock() && !TEST_MODE) {
 
   app.whenReady().then(async () => {
     const userData = app.getPath("userData");
-    const runDir = path.join(userData, "engine");
-    fs.mkdirSync(runDir, { recursive: true });
+    fs.mkdirSync(userData, { recursive: true });
     inspector = new Inspector();
-    engine = new Engine({
-      engineDir: paths.engine,
-      runDir,
-      nodeBinary: process.execPath,
-      initScript: app.isPackaged ? path.join(process.resourcesPath, "sandbox-init.js") : paths.initScript,
-      log: (line) => console.error(`[engine] ${line}`),
-    });
+    if (officeEnabled) {
+      const runDir = path.join(userData, "engine");
+      fs.mkdirSync(runDir, { recursive: true });
+      engine = new Engine({
+        engineDir: paths.engine,
+        runDir,
+        nodeBinary: process.execPath,
+        initScript: app.isPackaged ? path.join(process.resourcesPath, "sandbox-init.js") : paths.initScript,
+        log: (line) => console.error(`[engine] ${line}`),
+      });
+    }
     server = new LocalServer({
-      wopiSocket: engine.wopiSocket,
+      wopiSocket: engine?.wopiSocket,
       appRoot: paths.renderer,
       pdfjsRoot: paths.pdfjs,
       backupsDir: path.join(userData, "backups"),
       inspect: (buf, ext) => inspector.buffer(buf, ext),
       // Used to compare legacy binary files before and after a save.
-      convert: async (buf, name, target) => {
+      convert: !engine ? null : async (buf, name, target) => {
         await engineReady;
         return engine.convert(buf, name, target);
       },
@@ -533,21 +539,26 @@ if (!app.requestSingleInstanceLock() && !TEST_MODE) {
     converter = new Converter({
       server,
       inspector,
-      engine: async () => {
+      engine: !engine ? null : async () => {
         await engineReady;
         return engine;
       },
     });
     await server.start(Number(ports.ui) || 0);
-    await engine.listen(Number(ports.engine) || 0);
-    fs.writeFileSync(portsFile, JSON.stringify({ ui: server.port, engine: engine.port }));
-    server.engineOrigin = engine.origin;
-    server.wopiBaseInside = engine.wopiBaseInside;
+    if (engine) await engine.listen(Number(ports.engine) || 0);
+    fs.writeFileSync(portsFile, JSON.stringify({ ui: server.port, engine: engine?.port }));
+    if (engine) {
+      server.engineOrigin = engine.origin;
+      server.wopiBaseInside = engine.wopiBaseInside;
+    }
     hardenSession();
     registerIpc();
     buildMenu();
-    startEngine().catch(() => {});
+    if (engine) startEngine().catch(() => {});
     createWindow();
+  }).catch((error) => {
+    console.error("[main] Startup failed:", error);
+    app.exit(1);
   });
 
   app.on("window-all-closed", () => {

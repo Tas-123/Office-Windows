@@ -8,6 +8,22 @@ User-reported ZIP from [Uthmans-7/localstudio](https://github.com/Uthmans-7/loca
 
 ## Environment
 
-Phase 0A observed Windows 11 Pro x64, PowerShell 7.7.0, Git 2.55.0.windows.5, Node 26.15.0 and npm 11.21.3. All 212 declared Node ranges in the npm lockfile accepted that Node version in static checks. Installation and runtime compatibility remain untested. Python 3.12+ and uv are needed later for independent tests and were unavailable on PATH.
+Phase 0A observed Windows 11 Pro x64, PowerShell 7.7.0, Git 2.55.0.windows.5, Node 26.15.0 and npm 11.21.3. All 212 declared Node ranges in the npm lockfile accepted that Node version in static checks. Phase 1 installed the locked npm packages using this Node version. Python 3.12+ and uv are needed later for independent tests and were unavailable on PATH.
 
-Phase 0B installed nothing. After separate approval, verify tool versions, review package lifecycle scripts and use npm ci with app/package-lock.json. Keep uv.lock. Avoid the Linux engine fetch and Linux distribution scripts on Windows. Verify Git status before and after each step.
+## Windows bootstrap
+
+From the Windows repository root, use PowerShell with the existing lockfiles.
+
+```powershell
+Set-Location app
+npm.cmd ci --no-audit --no-fund
+node node_modules/electron/install.js
+node scripts/fetch-engine.mjs --pdfjs-only
+npm.cmd run lint
+npm.cmd run test:windows
+npm.cmd start
+```
+
+The first setup needs network access for npm, Electron and the pinned PDF.js ZIP. Keep the PDF-only flag. The Windows build has no Office runtime. The start script builds the viewer bundles and notices before opening the window. After setup, launch from app with npm.cmd start. Use disposable documents while file-integrity work is pending.
+
+Phase 1 used app/.cache for temporary files and npm downloads. The test uses test-out for disposable profiles. Git author identity was unavailable. The reviewed Phase 0B baseline is staged separately from Windows edits. Do not run git add before reviewing the index for the pending baseline commit.

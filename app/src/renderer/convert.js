@@ -114,7 +114,7 @@ function parsePages(text) {
 async function addFiles(paths) {
   for (const filePath of paths) {
     if (cv.items.some((item) => item.path === filePath)) continue;
-    const item = { path: filePath, name: filePath.slice(filePath.lastIndexOf("/") + 1), plan: null, target: null, pages: "", status: "checking", message: "Checking…", outputs: [] };
+    const item = { path: filePath, name: filePath.split(/[\\/]/).pop(), plan: null, target: null, pages: "", status: "checking", message: "Checking…", outputs: [] };
     cv.items.push(item);
     renderConvert();
     const plan = await ls.convert.plan(filePath);
@@ -329,7 +329,7 @@ function renderConvert() {
     }
     const result = el("td", { class: `cv-status ${item.status}` }, [el("span", { text: item.message })]);
     for (const output of item.outputs.slice(0, 3)) {
-      result.append(el("button", { class: "link", text: output.slice(output.lastIndexOf("/") + 1), title: `Show ${output} in its folder`, onclick: () => ls.convert.reveal(output) }));
+      result.append(el("button", { class: "link", text: output.split(/[\\/]/).pop(), title: `Show ${output} in its folder`, onclick: () => ls.convert.reveal(output) }));
     }
     if (item.outputs.length > 3) result.append(el("span", { class: "muted", text: `and ${item.outputs.length - 3} more` }));
     const move = (delta) => () => {
