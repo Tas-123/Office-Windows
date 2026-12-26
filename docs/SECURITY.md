@@ -8,3 +8,9 @@ Read the [original threat model](../SECURITY.md), [historical engine review](sec
 - Verify pinned downloads and review advisories and redistribution terms before release. Keep credentials, signing keys, user documents, logs and recovery data outside version control.
 
 Before enabling Office, demonstrate denied network and unrelated-file access, clean termination, safe failure and successful recovery with disposable fixtures.
+
+## Dependency exposure
+
+Phase 1E.1 resolves Windows command and argument handling advisories in the packaging chain and template sanitization advisories in DOMPurify. Both packaging callers share cross-spawn 7.1.2. DOMPurify 3.5.2 ships in text and conversion bundles even though it is a development dependency. The affected template option was off. Review full audits alongside bundle contents.
+
+One high tar finding and seven moderate entries remain in packaging (minimatch, semver and five parents). Keep inputs trusted and review fixes separately. The Python tooling Pillow advisory remains open. See the [remediation report](reports/PHASE_1E_1_REPORT.md).

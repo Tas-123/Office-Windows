@@ -1,5 +1,9 @@
 # Windows development changelog
 
+## Phase 1E.1 — Priority dependency fixes
+
+Updated locked cross-spawn from 7.0.6 to 7.1.2 and DOMPurify from 3.4.17 to 3.5.2 within existing ranges. Five advisories cleared across two package entries. The Windows smoke test and 12 focused viewer and conversion tests passed locally.
+
 ## Phase 1D.2 — Linux sandbox provisioning
 
 Windows passed hosted verification in Phase 1D.1. Linux rejected the writable Chrome helper on the runner. CI now verifies a separately downloaded, version-matched Electron helper before checkout and checks it against the installed runtime. Windows and the test suites are unchanged.
