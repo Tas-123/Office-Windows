@@ -10,6 +10,12 @@ User-reported ZIP from [Uthmans-7/localstudio](https://github.com/Uthmans-7/loca
 
 Phase 0A observed Windows 11 Pro x64, PowerShell 7.7.0, Git 2.55.0.windows.5, Node 26.15.0 and npm 11.21.3. All 212 declared Node ranges in the npm lockfile accepted that Node version in static checks. Phase 1 installed the locked npm packages using this Node version. Python 3.12+ and uv are needed later for independent tests and were unavailable on PATH.
 
+## CI parity
+
+Use a clean clone of the published main branch and a separate development branch. CI selects the latest Node 22 patch (Electron requires at least 22.12). Local Phase 1D verification used Node 26.15.0 and npm 11.21.3. Run the Windows smoke test from a desktop session. Hosted GUI support still requires a successful windows-2025 run.
+
+On Linux, use a host that supports Chromium sandboxing. Ubuntu 24.04 can restrict unprivileged user namespaces. Hosted CI checks for an existing trusted, root-owned Chrome sandbox helper with mode 4755. It links the helper only inside the disposable Electron install. Do not elevate checkout files or disable system protections. If the helper is missing, review the runner image and sandbox prerequisites. See [Chromium guidance](https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md).
+
 ## Windows bootstrap
 
 From the Windows repository root, use PowerShell with the existing lockfiles.

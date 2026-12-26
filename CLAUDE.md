@@ -26,9 +26,8 @@ cd app && npm run dist    # .deb in app/dist/
 - `LOCALSTUDIO_ENGINE_LOG=information npm start` prints verbose engine logs.
 - No `sudo` is available in the usual dev environment. Installing the `.deb`
   or enabling the Chromium SUID sandbox must be done by the human.
-- On Ubuntu 24.04+ an unpackaged Electron cannot start Chromium's sandbox;
-  `scripts/run.mjs` and the tests add `--no-sandbox` automatically. This is
-  expected in development; do not "fix" it by weakening anything else.
+- The development launcher fails closed if the Linux sandbox prerequisites
+  are unavailable. See docs/DEVELOPMENT_SETUP.md before running viewer tests.
 
 ## Layout
 

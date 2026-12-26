@@ -1,6 +1,6 @@
 # LocalStudio Windows | Project handover
 
-**Phase 1B complete. Local history verified. Push and Phase 2 await approval.** See [Git verification](reports/PHASE_1B_REPORT.md), [Windows smoke results](reports/PHASE_1_REPORT.md) and [setup](DEVELOPMENT_SETUP.md).
+**Phase 1D local checks passed. Hosted CI verification and commit approval are pending.** See [the CI report](reports/PHASE_1D_REPORT.md) and [setup](DEVELOPMENT_SETUP.md).
 
 ## Product goal
 
@@ -14,6 +14,9 @@ Deliver a standalone Windows x64 EXE installer for Windows 11 and Windows 10 whe
 - Phase 1 installed 337 npm packages, Electron 45.3.1 and PDF.js 6.5.438. The regular Windows launch passed. Two sandboxed test sessions verified TXT, PNG, PDF, recent files, Office rejection and clean exit. Use npm.cmd start from app.
 - Phase 1B verified the baseline (086d6b2fb14ba52fabbefa7b76519582c315f19c) and Windows implementation (2fea168e872e3349e59f2d05af75b3458ebeee20) as separate snapshots. The publication branch preserves that separation with portable documentation. See [Git verification](reports/PHASE_1B_REPORT.md).
 
+- Phase 1C published the reviewed three-commit history. Development now uses a fresh clone of upstream main at 8c2d0ac7d60ba0b23704f0444402d29ed76f2f04.
+- Phase 1D on fix/ci-windows-bootstrap retains all 88 Linux viewer tests and adds an independent Windows smoke job. The original hosted run failed before launching Electron. No replacement hosted result exists yet.
+
 ## Decisions and limits
 
 Keep the [existing architecture](ARCHITECTURE.md) as the Linux reference. Retain Electron and built-in viewers. Separate shell startup from the engine and require [Windows isolation](SECURITY.md) before Office processing. A viewer milestone is interim. Native interactive engine selection remains open.
@@ -22,4 +25,4 @@ The portable launcher starts the loopback UI without WOPI or Office on Windows. 
 
 ## Next decision
 
-After review, approve Phase 2 separately for built-in viewer regression tests, native dialogs, drag and drop, Windows paths and independent file checks. Keep the Office decision gate and final standalone editing goal. Use disposable files until save protections are validated.
+Review the CI diff and dependency advisories before authorizing a commit. After separate publication approval, verify both jobs on a pull request. Phase 2 remains separate.

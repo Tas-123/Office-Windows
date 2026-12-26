@@ -2,7 +2,7 @@
 
 ## Baseline integrity
 
-From Windows Version, import docs/inventories/ORIGINAL_SHA256.csv with PowerShell Import-Csv. Resolve each relative Path against the tree being checked. Compare file Length and Get-FileHash -Algorithm SHA256. Enumerate with Get-ChildItem -Force -Recurse -File to detect extra paths. Keep .git metadata separate. Original and Linux trees must match exactly. Windows exceptions are enumerated in the [Phase 0B report](reports/PHASE_0B_REPORT.md).
+From the repository root, import docs/inventories/ORIGINAL_SHA256.csv with PowerShell Import-Csv. Resolve each relative Path against the tree being checked. Compare file Length and Get-FileHash -Algorithm SHA256. Enumerate with Get-ChildItem -Force -Recurse -File to detect extra paths. Keep .git metadata separate. Original and Linux trees must match exactly. Windows exceptions are enumerated in the [Phase 0B report](reports/PHASE_0B_REPORT.md).
 
 Use git status --short --branch, git ls-files --stage, git check-ignore and git check-attr to review visibility and fixture protection. Never regenerate the original corpus in either reference tree.
 
@@ -11,6 +11,14 @@ Use git status --short --branch, git ls-files --stage, git check-ignore and git 
 From app run npm.cmd run lint and npm.cmd run test:windows. The latter rebuilds viewer bundles, launches two visible Electron sessions with Chromium sandboxing, and uses disposable Unicode paths. It checks Home, Convert, dialog filters through a stub, TXT/PNG/PDF loading, Office denial, recent files and normal window closure. The system dialog itself requires a separate manual UI check. The test checks renderer errors and main stderr. Review ../test-out/e2e-report.json relative to app for results.
 
 Phase 1 passed 43 syntax checks and one Windows smoke test with two visible sessions. A separate npm start launch responded to a normal window close and exited 0. The full Linux and viewer suites have not been run on Windows.
+
+## Continuous integration
+
+Pull requests and pushes to main run two independent jobs. A branch push alone does not start this workflow. Both jobs use Node 22, locked npm installs, explicit Electron preparation, syntax checks, viewer builds and checksum-verified PDF.js. Neither downloads the office engine.
+
+- Linux runs on Ubuntu 24.04 with locked uv dependencies, Ruff checks, tests/test_tools.py and Playwright suites 07–11. Check for all 88 tests in the current corpus. The workflow logs available namespace settings and verifies the existing Chrome sandbox helper before linking it beside Electron. A failed preflight stops the job. No kernel settings change.
+- Windows runs on windows-2025. The .NET interactive flag is diagnostic only. The test must actually open two visible sandboxed windows, load disposable samples, reject Office and close normally. A visible Electron window does not establish native dialog automation or desktop access for every UI tool.
+- On failure, inspect the failing step first. Each job retains its Playwright JSON report for seven days when available. Windows also records an allowlisted session and file-presence summary. Startup failures may precede report creation. Avoid uploading working directories, browser profiles or environment dumps.
 
 ## Broader regression gates
 
