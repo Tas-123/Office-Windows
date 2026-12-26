@@ -1,6 +1,6 @@
 # LocalStudio Windows | Project handover
 
-**Phase 1D local checks passed. Hosted CI verification and commit approval are pending.** See [the CI report](reports/PHASE_1D_REPORT.md) and [setup](DEVELOPMENT_SETUP.md).
+**Phase 1D.2 requires hosted verification on [PR #1](https://github.com/Tas-123/Office-Windows/pull/1).** Review both jobs before any merge.
 
 ## Product goal
 
@@ -15,7 +15,7 @@ Deliver a standalone Windows x64 EXE installer for Windows 11 and Windows 10 whe
 - Phase 1B verified the baseline (086d6b2fb14ba52fabbefa7b76519582c315f19c) and Windows implementation (2fea168e872e3349e59f2d05af75b3458ebeee20) as separate snapshots. The publication branch preserves that separation with portable documentation. See [Git verification](reports/PHASE_1B_REPORT.md).
 
 - Phase 1C published the reviewed three-commit history. Development now uses a fresh clone of upstream main at 8c2d0ac7d60ba0b23704f0444402d29ed76f2f04.
-- Phase 1D on fix/ci-windows-bootstrap retains all 88 Linux viewer tests and adds an independent Windows smoke job. The original hosted run failed before launching Electron. No replacement hosted result exists yet.
+- Phase 1D on fix/ci-windows-bootstrap retains all 88 Linux viewer tests and adds an independent Windows smoke job. In [run 51893312526](https://github.com/Tas-123/Office-Windows/actions/runs/51893312526), Windows passed both launches. Linux rejected the writable Chrome helper before testing. Phase 1D.2 provisions the matching Electron helper before checkout. See [testing](TESTING.md).
 
 ## Decisions and limits
 
@@ -25,4 +25,4 @@ The portable launcher starts the loopback UI without WOPI or Office on Windows. 
 
 ## Next decision
 
-Review the CI diff and dependency advisories before authorizing a commit. After separate publication approval, verify both jobs on a pull request. Phase 2 remains separate.
+Require all 88 Linux viewer tests and both Windows launches. Review dependency advisories separately. Merge and Phase 2 require separate approval.
