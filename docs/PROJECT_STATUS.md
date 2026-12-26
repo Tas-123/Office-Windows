@@ -1,6 +1,6 @@
 # LocalStudio Windows | Project handover
 
-**Phase 1D.2 requires hosted verification on [PR #1](https://github.com/Tas-123/Office-Windows/pull/1).** Review both jobs before any merge.
+**Phase 1E.1 passed local Windows checks and awaits review.** See the [remediation report](reports/PHASE_1E_1_REPORT.md).
 
 ## Product goal
 
@@ -17,6 +17,9 @@ Deliver a standalone Windows x64 EXE installer for Windows 11 and Windows 10 whe
 - Phase 1C published the reviewed three-commit history. Development now uses a fresh clone of upstream main at 8c2d0ac7d60ba0b23704f0444402d29ed76f2f04.
 - Phase 1D on fix/ci-windows-bootstrap retains all 88 Linux viewer tests and adds an independent Windows smoke job. In [run 51893312526](https://github.com/Tas-123/Office-Windows/actions/runs/51893312526), Windows passed both launches. Linux rejected the writable Chrome helper before testing. Phase 1D.2 provisions the matching Electron helper before checkout. See [testing](TESTING.md).
 
+- Phase 1D.3 merged PR #1. Both jobs passed on [main](https://github.com/Tas-123/Office-Windows/actions/runs/51897279037).
+- Phase 1E identified ten npm findings. Phase 1E.1 updates only cross-spawn and DOMPurify in the lockfile. Eight packaging findings remain. Hosted results for this change are pending.
+
 ## Decisions and limits
 
 Keep the [existing architecture](ARCHITECTURE.md) as the Linux reference. Retain Electron and built-in viewers. Separate shell startup from the engine and require [Windows isolation](SECURITY.md) before Office processing. A viewer milestone is interim. Native interactive engine selection remains open.
@@ -25,4 +28,4 @@ The portable launcher starts the loopback UI without WOPI or Office on Windows. 
 
 ## Next decision
 
-Require all 88 Linux viewer tests and both Windows launches. Review dependency advisories separately. Merge and Phase 2 require separate approval.
+Review the targeted dependency diff before authorizing publication. Require both hosted jobs on the new revision. Track the remaining packaging and Python issues separately.

@@ -28,3 +28,13 @@ Pull requests and pushes to main run two independent jobs. A branch push alone d
 4. Use app/tests for interactive edits and tests/ for independent verification with Python and uv. Measure formula recalculation, fidelity, recovery, shortcuts and clean-machine installation.
 
 Playwright global setup rebuilds viewer bundles. Phase 0B did not run application tests.
+
+## Phase 1E.1 regression checks
+
+From app, after the locked install, lint, viewer build, PDF.js verification and Windows smoke test, run the following against disposable fixtures. The conversion suite retains a generated HTML sample under test-out.
+
+```powershell
+node node_modules/@playwright/test/cli.js test tests/08-markdown.spec.mjs tests/11-html.spec.mjs tests/12-convert.spec.mjs --grep "08-markdown|11-html|markdown . html"
+```
+
+All 12 passed locally on Windows. Check hostile preview listeners, sandbox and CSP assertions, RTL rendering, saved text and HTML conversion. Confirm the DOMPurify notice and both cross-spawn paths after each install. Hosted verification remains pending.
