@@ -46,10 +46,9 @@ Be clear-eyed about these before relying on the app.
    (Chromium's decoders, UTIF.js), text, Markdown and HTML are handled in
    sandboxed frames inside Chromium renderer processes. A Chromium or V8
    exploit delivered through such a file is limited only by Chromium's own
-   sandbox. **In development mode on Ubuntu 24.04+ that sandbox is off**
-   (`--no-sandbox`) unless you configure the helper as `npm start`
-   explains; the installed `.deb` is intended to enable it, which is
-   unverified.
+   sandbox. The development launcher refuses to start if its Linux
+   sandbox preflight detects missing prerequisites. The installed Linux
+   package still requires separate verification.
 4. **Loopback is shared with other local programs.** The app's UI server
    and the engine's proxy listen on `127.0.0.1`. Any program running as
    you — including a web page in your browser, to the extent browsers

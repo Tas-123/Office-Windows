@@ -103,10 +103,10 @@ npm start               # or: npm start -- /path/to/file.docx
 
 After `fetch-engine`, the app never uses the network again.
 
-On Ubuntu 24.04 and later, `npm start` warns that Chromium's own sandbox
-cannot start for an unpackaged app and runs the interface with
-`--no-sandbox`. Either run the one-time `sudo` command it prints, or build
-and install the package:
+On Ubuntu 24.04 and later, restricted user namespaces can prevent Electron
+from starting. The launcher requires sandbox support. Review the
+[development prerequisites](docs/DEVELOPMENT_SETUP.md) or build and
+install the package:
 
 ```bash
 npm run dist                                   # → app/dist/localstudio_0.2.0_amd64.deb

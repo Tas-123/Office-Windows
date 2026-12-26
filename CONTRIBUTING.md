@@ -40,8 +40,8 @@ uv run ruff check tools tests && uv run ruff format --check tools tests
 node tools/sandbox-proof/run.mjs                 # canary documents must reach nothing
 ```
 
-What CI runs: lint, the Python unit tests, and the end-to-end suites that
-need no engine (`07`–`11`). **The engine suites (`01`–`06`, `12`–`14`) do
+Linux CI runs lint, Python unit tests and viewer suites `07`–`11`.
+Windows CI runs the native smoke test (`15`). **The engine suites (`01`–`06`, `12`–`14`) do
 not run in CI** — hosted runners have no engine — so run them yourself for
 any change to `src/main/`, the save path, pre-flight checks, conversion,
 or IPC, and say so in the pull request.
