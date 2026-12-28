@@ -6,13 +6,27 @@ import { build } from "esbuild";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { randomUUID } from "node:crypto";
 
 const appDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = path.join(appDir, "src/renderer/viewers/dist");
-const entries = ["text", "image", "pdf-host", "convert"].filter((name) => fs.existsSync(path.join(appDir, `src/viewers/${name}.js`)));
+const entries = ["text", "image", "pdf-host", "convert", "office", "office-check"];
 
-fs.rmSync(outDir, { recursive: true, force: true });
+// A running development session can start a new verifier at any time.
+// Publish complete generated assets without removing the live directory.
+function publish(filename, content) {
+  const temporary = path.join(outDir, randomUUID() + ".tmp");
+  fs.writeFileSync(temporary, content, { flag: "wx" });
+  try {
+    fs.renameSync(temporary, filename);
+  } catch (error) {
+    fs.unlinkSync(temporary);
+    throw error;
+  }
+}
+
 const result = await build({
+  write: false,
   absWorkingDir: appDir,
   entryPoints: entries.map((name) => `src/viewers/${name}.js`),
   outdir: outDir,
@@ -39,7 +53,9 @@ for (const [name, dir] of [...packages].sort()) {
   notices += `\n${"=".repeat(78)}\n${name} ${pkg.version} — ${typeof pkg.license === "string" ? pkg.license : "see below"}\n${"=".repeat(78)}\n`;
   notices += licenceFile ? fs.readFileSync(path.join(dir, licenceFile), "utf8").trim() + "\n" : "(no licence file in package)\n";
 }
-fs.writeFileSync(path.join(outDir, "THIRD-PARTY-LICENSES.txt"), notices);
+fs.mkdirSync(outDir, { recursive: true });
+publish(path.join(outDir, "THIRD-PARTY-LICENSES.txt"), notices);
+for (const output of result.outputFiles) publish(output.path, output.contents);
 
 for (const name of entries) {
   const size = fs.statSync(path.join(outDir, `${name}.js`)).size;

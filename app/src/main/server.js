@@ -241,6 +241,14 @@ class LocalServer {
     else throw Object.assign(new Error("not found"), { status: 404 });
     const target = path.resolve(root, decodeURIComponent(rel));
     if (target !== root && !target.startsWith(root + path.sep)) throw Object.assign(new Error("forbidden"), { status: 403 });
+    // Enforce the viewer boundary after decoding and Windows path normalization.
+    if (root === this.appRoot && /^viewers[. ]*$/i.test(path.relative(root, target).split(path.sep)[0])) {
+      throw Object.assign(new Error("not found"), { status: 404 });
+    }
+    // Only development sessions can request the Office editor and verifier.
+    if (!this.officeFixtureMode && /^office(-check)?\.(html|js)[. ]*$/i.test(path.basename(target))) {
+      throw Object.assign(new Error("not found"), { status: 404 });
+    }
     let data;
     try {
       data = await fs.promises.readFile(target);

@@ -34,6 +34,7 @@
           <p class="tagline">Open, edit, save and convert documents, PDFs, text and images. Everything stays on this computer.</p>
           <div id="dropzone">
             <button id="open-big" class="primary">Open file…</button>
+            <button id="office-open" hidden>Open Office Document · Experimental</button>
             <p>or drop files here</p>
             <p class="formats" hidden>Word · Excel · PowerPoint · OpenDocument · CSV · PDF · text · Markdown · HTML · images</p>
             <p><button id="open-convert" class="link">Convert files to another format…</button></p>
@@ -87,6 +88,21 @@
     </main>
 
     <div id="toasts" aria-live="polite"></div>
+    <dialog id="office-panel" aria-label="Experimental Office editor">
+      <div class="office-bar">
+        <strong>Experimental</strong><b id="office-title"></b>
+        <button id="office-save" class="primary">Save As…</button>
+        <button id="office-close">Close</button>
+      </div>
+      <output id="office-status" aria-live="polite"></output>
+      <section id="office-review" hidden>
+        <h3>Review text changes</h3>
+        <div id="office-changes"></div>
+        <button id="office-confirm" class="primary">Verify and save a new copy…</button>
+        <button id="office-cancel">Cancel</button>
+      </section>
+    </dialog>
+    <script src="office-panel.js"></script>
     <script src="app.js"></script>
     <script src="convert.js"></script>
   </body>

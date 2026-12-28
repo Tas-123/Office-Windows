@@ -12,6 +12,8 @@ const { FAMILIES, SUPPORTED } = require("./inspect.js");
 const { LocalServer } = require("./server.js");
 
 const TEST_MODE = process.env.LOCALSTUDIO_TEST === "1";
+const OFFICE_DEV = !app.isPackaged && process.platform === "win32" && process.env.LOCALSTUDIO_OFFICE_DEV === "1";
+let office;
 const MAX_RECENTS = 15;
 
 if (process.env.LOCALSTUDIO_USER_DATA) app.setPath("userData", process.env.LOCALSTUDIO_USER_DATA);
@@ -212,14 +214,18 @@ async function saveFileAs(id, bytes, forcedPath) {
 const testDialogs = { answers: [], log: [] };
 
 function registerIpc() {
-  const fromShell = (event) => event.senderFrame === win.webContents.mainFrame;
+  const fromShell = (event) => win && !win.isDestroyed() && event.senderFrame === win.webContents.mainFrame &&
+    event.senderFrame.url === server.origin + "/app/index.html";
   const handle = (channel, fn) =>
     ipcMain.handle(channel, (event, ...args) => {
       if (!fromShell(event)) throw new Error("forbidden");
       return fn(...args);
     });
 
+  if (OFFICE_DEV) office = require("./office.js").registerOffice(handle, server.origin, app.getPath("userData"), () => win);
   handle("get-state", () => ({
+    officeDev: OFFICE_DEV,
+    abandonedOffice: office?.abandoned,
     engine: engineState,
     engineOrigin: engine?.origin ?? null,
     recents: recentsForUi(),
@@ -350,7 +356,7 @@ function hardenSession() {
       if (!isLocal(url)) e.preventDefault();
     });
     contents.on("will-frame-navigate", (e) => {
-      if (!isLocal(e.url)) e.preventDefault();
+      if (!isLocal(e.url) || e.initiator?.url?.startsWith(server.origin + "/viewers/office")) e.preventDefault();
     });
     contents.on("will-attach-webview", (e) => e.preventDefault());
   });
@@ -480,6 +486,7 @@ function createWindow() {
     send("menu-command", "quit");
   });
   win.on("closed", () => {
+    office?.cleanup();
     win = null;
   });
   watchEditorFrames(win.webContents);
@@ -517,6 +524,7 @@ if (!app.requestSingleInstanceLock() && !TEST_MODE) {
     server = new LocalServer({
       wopiSocket: engine?.wopiSocket,
       appRoot: paths.renderer,
+      officeFixtureMode: OFFICE_DEV || (TEST_MODE && process.platform === "win32" && !app.isPackaged),
       pdfjsRoot: paths.pdfjs,
       backupsDir: path.join(userData, "backups"),
       inspect: (buf, ext) => inspector.buffer(buf, ext),

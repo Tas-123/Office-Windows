@@ -1,6 +1,6 @@
 # LocalStudio Windows | Project handover
 
-**Phase 1E.1 passed local Windows checks and awaits review.** See the [remediation report](reports/PHASE_1E_1_REPORT.md).
+**Phase 2B.2 is ready for checkpoint review.** The [clean verification and proposed commit groups](reports/PHASE_2B_2_FINAL_VERIFICATION_REPORT.md) cover all 113 previous cases and 15 additional passes. One optional generated fixture was absent. The isolated installation matched the lockfile. The previous installation remains stale. The [experimental Windows Office workflow](reports/PHASE_2B_REPORT.md) edits existing DOCX/PPTX runs and XLSX inline strings, then verifies a new copy. [Try disposable files](testing/PHASE_2B_MANUAL_TESTING.md). Normal launches keep Office disabled.
 
 ## Product goal
 
@@ -18,7 +18,7 @@ Deliver a standalone Windows x64 EXE installer for Windows 11 and Windows 10 whe
 - Phase 1D on fix/ci-windows-bootstrap retains all 88 Linux viewer tests and adds an independent Windows smoke job. In [run 51893312526](https://github.com/Tas-123/Office-Windows/actions/runs/51893312526), Windows passed both launches. Linux rejected the writable Chrome helper before testing. Phase 1D.2 provisions the matching Electron helper before checkout. See [testing](TESTING.md).
 
 - Phase 1D.3 merged PR #1. Both jobs passed on [main](https://github.com/Tas-123/Office-Windows/actions/runs/51897279037).
-- Phase 1E identified ten npm findings. Phase 1E.1 updates only cross-spawn and DOMPurify in the lockfile. Eight packaging findings remain. Hosted results for this change are pending.
+- Merged [#2](https://github.com/Tas-123/Office-Windows/pull/2) updated cross-spawn and DOMPurify, [#3](https://github.com/Tas-123/Office-Windows/pull/3) partially patched tar and [#4](https://github.com/Tas-123/Office-Windows/pull/4) scoped the semver override to app-builder-lib. Both Windows native smoke and Linux viewers and Python checks passed on [main 2fb87e1](https://github.com/Tas-123/Office-Windows/actions/runs/51935806407). Earlier audit counts are historical.
 
 ## Decisions and limits
 
@@ -28,4 +28,4 @@ The portable launcher starts the loopback UI without WOPI or Office on Windows. 
 
 ## Next decision
 
-Review the targeted dependency diff before authorizing publication. Require both hosted jobs on the new revision. Track the remaining packaging and Python issues separately.
+Review the two unstaged commit groups. Hosted checks remain pending until authorized publication. Phase 2C requires separate approval. Prioritize isolated interoperability testing and recovery of interrupted edits. Keep original writes disabled pending separate validation of backups and conflicts.
