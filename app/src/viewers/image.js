@@ -38,7 +38,9 @@ const rotated = () => (state.rotation % 180 === 0 ? [state.width, state.height] 
 function fitScale() {
   const [w, h] = rotated();
   if (!w || !h) return 1;
-  return Math.min((ui.stage.clientWidth - 24) / w, (ui.stage.clientHeight - 24) / h, 1);
+  // Measure the borderless stage before subtracting any old zoom scrollbars.
+  // On Windows a fast zoom/fit can coalesce both ResizeObserver notifications.
+  return Math.min((ui.stage.offsetWidth - 24) / w, (ui.stage.offsetHeight - 24) / h, 1);
 }
 
 function clampScale(scale) {
