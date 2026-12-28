@@ -20,8 +20,9 @@ export function corpusFiles(folder) {
 }
 
 export const test = base.extend({
+  officeDev: [false, { scope: "worker", option: true }],
   ctx: [
-    async ({}, use) => {
+    async ({ officeDev }, use) => {
       // Short path: the engine's Unix sockets live below it.
       const temp = process.platform === "win32" ? outRoot : path.join(os.homedir(), ".cache");
       fs.mkdirSync(temp, { recursive: true });
@@ -34,6 +35,8 @@ export const test = base.extend({
         args: electronArgs(headless),
         env: {
           ...process.env,
+          LOCALSTUDIO_OFFICE_DEV: officeDev ? "1" : "0",
+          ...(officeDev ? { LOCALSTUDIO_SHOW: "1" } : {}),
           LOCALSTUDIO_TEST: "1",
           LOCALSTUDIO_USER_DATA: path.join(base, "data"),
           LOCALSTUDIO_TEST_DOWNLOADS: work,

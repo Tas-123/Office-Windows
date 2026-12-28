@@ -1,5 +1,11 @@
 # Known limitations
 
+## Windows experimental Office copies
+
+Only existing Word and slide runs and Excel inline strings are editable. Shared strings, numeric cells, formulas, layout, rich formatting controls, legacy Office formats and encrypted documents are outside this subset. Multi-run words remain separate. The validator rejects many otherwise valid ZIP and Office features, including external hyperlinks and optional ZIP metadata. Formula text is preserved without recalculation. External Office rendering, Windows 10, mapped/network drives and crash recovery are unverified. Use local NTFS and new filenames only. A failed final reopen can leave a new, unverified output. Do not use it.
+
+## Historical Linux results
+
 Everything here was observed in testing (see `benchmarks.md` and the test
 suites), not assumed. "Loss" always means on **save**; viewing never changes
 a file.

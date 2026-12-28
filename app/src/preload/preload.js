@@ -9,6 +9,12 @@ const EVENTS = ["engine-state", "file-saved", "file-saved-as", "menu-command", "
 
 contextBridge.exposeInMainWorld("localstudio", {
   getState: () => ipcRenderer.invoke("get-state"),
+  office: {
+    open: () => ipcRenderer.invoke("office-open"),
+    authorize: (id, edits) => ipcRenderer.invoke("office-authorize", id, edits),
+    save: (id, bytes) => ipcRenderer.invoke("office-save", id, bytes),
+    close: id => ipcRenderer.invoke("office-close", id),
+  },
   openDialog: () => ipcRenderer.invoke("open-dialog"),
   openPath: (filePath, options) => ipcRenderer.invoke("open-path", filePath, options),
   closeFile: (id) => ipcRenderer.invoke("close-file", id),

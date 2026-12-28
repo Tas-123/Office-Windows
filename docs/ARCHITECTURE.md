@@ -1,5 +1,72 @@
 # Architecture
 
+## Windows experimental Office workflow (Phase 2B)
+
+The unpackaged Windows development switch selects a separate copy-only workflow. This does not start WOPI or enable the Linux engine. Only the main shell can invoke the four Office IPC handlers. One Office panel is active at a time.
+
+### Opening
+
+```mermaid
+flowchart LR
+  A[Native Open] --> B[Broker checks local path and size]
+  B --> C[Read and hash source]
+  C --> D[Disposable sandbox validates package]
+  D -->|valid| E[Recheck source and create exclusive verified working copy]
+  D -->|invalid| F[Report error]
+  E --> G[Shell transfers bytes to opaque frame]
+```
+
+### Editing
+
+```mermaid
+sequenceDiagram
+  participant B as Broker
+  participant S as Trusted shell
+  participant E as Opaque editor
+  B->>S: Session ID, validated field catalog, bytes
+  S->>E: Format, bytes, frame token
+  E->>S: Field key and text change
+  S->>S: Display original and proposed text for review
+  S->>B: Freeze approved edits by session ID
+  S->>E: Prepare copy
+  E->>S: Untrusted ZIP bytes
+  S->>B: Validate and save by session ID
+```
+
+### Working-copy lifecycle
+
+```mermaid
+stateDiagram-v2
+  [*] --> Validated
+  Validated --> PrivateCopy: exclusive create and hash
+  PrivateCopy --> Editing: retain original snapshot
+  Editing --> Editing: cancel or save a separate copy
+  Editing --> Closed: close and unlink owned file
+  Editing --> Orphan: interruption
+  Orphan --> Retained: report on next experimental startup
+  Closed --> [*]
+```
+
+### Candidate verification and publication
+
+```mermaid
+flowchart TD
+  A[Recheck source and working SHA-256] --> B[Fresh sandbox parses both packages]
+  B --> C[Replay approved fields and compare parts and ZIP]
+  C -->|match| D[Native Save As to new local name]
+  D --> E[Exclusive sibling stage, flush and hash]
+  E --> F[Create destination hard link without replacement]
+  F --> L[Remove owned staging link]
+  L --> G[Read destination and verify identity and hash]
+  L -->|failure| K
+  G --> H[New sandbox reopens and compares again]
+  H --> I[Recheck source and output before success]
+  C -->|mismatch| J[Reject before publication]
+  H -->|failure| K[Warn and retain unverified new file]
+```
+
+The broker checks identity before removing a staging link. A failed final check names the unverified output and leaves the destination untouched. Each validation gets a new hidden BrowserWindow without a preload in the validator-only partition. The validator uses Chromium decompression and the editor uses fflate. Both use Chromium XML parsing and fflate for deterministic ZIP encoding. External Office compatibility requires separate testing.
+
 ## Windows development shell (Phase 1)
 
 The platform gate in app/src/main/engine.js enables the existing adapter only on Linux. A disabled engine has no process, proxy, origin, restart timer or WOPI endpoint. main.js still starts the inspector, restricted preload, session filters and local UI. LocalServer only sets up a private WOPI listener if given a socket. On Windows, browser requests remain limited to the UI origin and permitted internal schemes.

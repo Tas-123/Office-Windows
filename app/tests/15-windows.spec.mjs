@@ -17,7 +17,7 @@ test("visible sandboxed shell, built-in files, Office unavailable, close and reo
       const app = await _electron.launch({
         args: electronArgs(),
         chromiumSandbox: true,
-        env: { ...process.env, LOCALSTUDIO_TEST: "1", LOCALSTUDIO_SHOW: "1", LOCALSTUDIO_USER_DATA: userData },
+        env: { ...process.env, LOCALSTUDIO_TEST: "1", LOCALSTUDIO_OFFICE_DEV: "0", LOCALSTUDIO_SHOW: "1", LOCALSTUDIO_USER_DATA: userData },
       });
       const child = app.process();
       let stderr = "";
@@ -35,6 +35,7 @@ test("visible sandboxed shell, built-in files, Office unavailable, close and reo
         });
         expect(prefs).toEqual({ visible: true, sandbox: true, nodeIntegration: false, contextIsolation: true, unsafe: false });
         await expect(page.locator("#open-big")).toBeVisible();
+        await expect(page.locator("#office-open")).toBeHidden();
         await expect(page.locator("#engine-status")).toContainText("unavailable");
         expect((await snapshot(ctx)).engine.state).toBe("disabled");
         expect(fs.existsSync(path.join(userData, "engine"))).toBe(false);

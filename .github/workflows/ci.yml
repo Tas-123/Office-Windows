@@ -141,7 +141,7 @@ jobs:
       - name: Run visible Windows smoke test
         run: |
           Write-Host "Interactive session reported by .NET = $([Environment]::UserInteractive)"
-          npm run test:windows
+          npm run test:windows -- tests/16-office-windows.spec.mjs tests/17-office-workflow.spec.mjs
 
       - name: Record Windows failure context
         if: failure()

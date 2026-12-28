@@ -1,5 +1,20 @@
 # Verification and regression testing
 
+## Phase 2B Windows development workflow
+
+See the [manual testing guide](testing/PHASE_2B_MANUAL_TESTING.md) and [report](reports/PHASE_2B_REPORT.md). From app in Windows CMD with existing dependencies:
+
+```cmd
+npm.cmd run lint
+npm.cmd run test:windows -- tests/16-office-windows.spec.mjs tests/17-office-workflow.spec.mjs
+set "LOCALSTUDIO_SHOW=1"
+node_modules\.bin\playwright.cmd test tests/07-text.spec.mjs tests/08-markdown.spec.mjs tests/09-images.spec.mjs tests/10-pdf.spec.mjs tests/11-html.spec.mjs tests/12-convert.spec.mjs --grep "07-text|08-markdown|09-images|10-pdf|11-html|markdown . html" --timeout=90000
+node_modules\.bin\playwright.cmd test tests/12-convert.spec.mjs --grep "images:|a PNG with transparency|hostile and broken inputs|the write and worker paths" --timeout=90000
+set "LOCALSTUDIO_SHOW="
+```
+
+Run these commands in sequence. Each Playwright invocation rebuilds shared viewer bundles. Run the viewer regression suite visibly so Chromium schedules scrolling and painting normally. The Office workflow uses a separate Playwright worker option. Picker responses are stubbed in Electron main, with real local reads, writes, validators and renderer interaction. The filesystem fault tests use a simulated verifier and short or failed writes. See the [audit](reports/PHASE_2B_1_AUDIT_REPORT.md) for coverage and limitations. Do not use personal documents.
+
 ## Baseline integrity
 
 From the repository root, import docs/inventories/ORIGINAL_SHA256.csv with PowerShell Import-Csv. Resolve each relative Path against the tree being checked. Compare file Length and Get-FileHash -Algorithm SHA256. Enumerate with Get-ChildItem -Force -Recurse -File to detect extra paths. Keep .git metadata separate. Original and Linux trees must match exactly. Windows exceptions are enumerated in the [Phase 0B report](reports/PHASE_0B_REPORT.md).
@@ -37,4 +52,8 @@ From app, after the locked install, lint, viewer build, PDF.js verification and 
 node node_modules/@playwright/test/cli.js test tests/08-markdown.spec.mjs tests/11-html.spec.mjs tests/12-convert.spec.mjs --grep "08-markdown|11-html|markdown . html"
 ```
 
-All 12 passed locally on Windows. Check hostile preview listeners, sandbox and CSP assertions, RTL rendering, saved text and HTML conversion. Confirm the DOMPurify notice and both cross-spawn paths after each install. Hosted verification remains pending.
+All 12 passed locally on Windows. Check hostile preview listeners, sandbox and CSP assertions, RTL rendering, saved text and HTML conversion. Confirm the DOMPurify notice and both cross-spawn paths after each install. Both configured hosted jobs passed on [2fb87e1](https://github.com/Tas-123/Office-Windows/actions/runs/51935806407).
+
+## Phase 2A Windows Office editor
+
+From app in a Windows desktop session run `npm.cmd run test:windows -- tests/16-office-windows.spec.mjs`. This runs the original smoke test, broker denial check and sandboxed fixture edits. The test harness retains the candidate in memory and opens it in a fresh frame. No installed Office application is involved.

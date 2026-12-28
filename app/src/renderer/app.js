@@ -247,6 +247,7 @@ async function closeTab(id, mode = "ask") {
 }
 
 async function quit() {
+  if (!(await officePanel.close())) return;
   const dirty = state.tabs.filter((t) => editable(t) && t.dirty);
   if (dirty.length) {
     const choice = await ls.confirm({
@@ -628,7 +629,10 @@ const commands = {
   licenses: showLicenses,
 };
 
-ls.on("menu-command", (name) => commands[name]?.());
+ls.on("menu-command", (name) => {
+  if (officePanel.active() && name !== "quit") return officePanel.command(name);
+  commands[name]?.();
+});
 ls.on("open-paths", async (paths) => {
   for (const filePath of paths) await openPath(filePath);
 });
@@ -679,7 +683,9 @@ window.addEventListener("drop", async (event) => {
 
 (async () => {
   const initial = await ls.getState();
+  if (initial.officeDev) officePanel.enable(initial.abandonedOffice);
   state.engine = initial.engine;
+  if (initial.officeDev) state.engine.message = "Experimental Office editing supports existing text in DOCX, XLSX and PPTX. Save As creates a new file.";
   state.engineOrigin = initial.engineOrigin;
   state.testMode = initial.testMode;
   const formats = document.querySelector("#home .formats");

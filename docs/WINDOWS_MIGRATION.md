@@ -1,5 +1,7 @@
 # Windows migration requirements
 
+Phase 2B adds [experimental Save As](testing/PHASE_2B_MANUAL_TESTING.md) for limited OOXML text edits through Chromium on Windows. This isolated path uses a new file only. The legacy original-write, conversion and interactive engine gates below remain open. No installer change.
+
 The [architecture document](ARCHITECTURE.md) describes Linux 0.2.0. The earlier [handoff](HANDOFF.md) is historical. Phase 1 separates the Windows shell from Linux-only Office services. The launcher uses decoded paths, built-in dialog filters exclude Office, and PDF.js extraction uses the existing fflate dependency in a fresh staging directory after validating the pinned hash. The renderer handles both path separators. See [Phase 1 evidence](reports/PHASE_1_REPORT.md) for tested scope. Items 5–7 below remain future gates.
 
 | Order | Source and dependency | Required evidence |
